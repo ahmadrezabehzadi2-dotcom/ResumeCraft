@@ -1,0 +1,144 @@
+import { z } from "zod";
+
+// Personal Information Schema
+export const personalInfoSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Valid email is required"),
+  phone: z.string().optional(),
+  location: z.string().optional(),
+  linkedin: z.string().optional().refine((val) => !val || z.string().url().safeParse(val).success, {
+    message: "Invalid URL",
+  }),
+  portfolio: z.string().optional().refine((val) => !val || z.string().url().safeParse(val).success, {
+    message: "Invalid URL",
+  }),
+});
+
+// Education Entry Schema
+export const educationSchema = z.object({
+  id: z.string(),
+  degree: z.string().min(1, "Degree is required"),
+  school: z.string().min(1, "School is required"),
+  startDate: z.string().min(1, "Start date is required"),
+  endDate: z.string().optional(),
+  gpa: z.string().optional(),
+  description: z.string().optional(),
+});
+
+// Work Experience Entry Schema
+export const workExperienceSchema = z.object({
+  id: z.string(),
+  title: z.string().min(1, "Job title is required"),
+  company: z.string().min(1, "Company is required"),
+  startDate: z.string().min(1, "Start date is required"),
+  endDate: z.string().optional(),
+  current: z.boolean().default(false),
+  description: z.string().optional(),
+  bullets: z.array(z.string()).default([]),
+});
+
+// Project Entry Schema
+export const projectSchema = z.object({
+  id: z.string(),
+  title: z.string().min(1, "Project title is required"),
+  techStack: z.string().optional(),
+  description: z.string().optional(),
+  link: z.string().optional().refine((val) => !val || z.string().url().safeParse(val).success, {
+    message: "Invalid URL",
+  }),
+});
+
+// Complete Resume Schema
+export const resumeSchema = z.object({
+  personalInfo: personalInfoSchema,
+  education: z.array(educationSchema).default([]),
+  workExperience: z.array(workExperienceSchema).default([]),
+  skills: z.array(z.string()).default([]),
+  projects: z.array(projectSchema).default([]),
+});
+
+// TypeScript Types
+export type PersonalInfo = z.infer<typeof personalInfoSchema>;
+export type Education = z.infer<typeof educationSchema>;
+export type WorkExperience = z.infer<typeof workExperienceSchema>;
+export type Project = z.infer<typeof projectSchema>;
+export type Resume = z.infer<typeof resumeSchema>;
+
+// Sample Data for Template
+export const sampleResumeData: Resume = {
+  personalInfo: {
+    name: "Jane Doe",
+    email: "jane.doe@email.com",
+    phone: "(555) 123-4567",
+    location: "San Francisco, CA",
+    linkedin: "https://linkedin.com/in/janedoe",
+    portfolio: "https://janedoe.com",
+  },
+  education: [
+    {
+      id: "edu-1",
+      degree: "Bachelor of Science in Computer Science",
+      school: "University of California, Berkeley",
+      startDate: "2018",
+      endDate: "2022",
+      gpa: "3.8",
+      description: "Graduated with honors, Dean's List all semesters",
+    },
+  ],
+  workExperience: [
+    {
+      id: "work-1",
+      title: "Senior Software Engineer",
+      company: "Tech Company Inc.",
+      startDate: "2022",
+      endDate: "",
+      current: true,
+      description: "",
+      bullets: [
+        "Led development of core features serving 1M+ users",
+        "Reduced API response time by 40% through optimization",
+        "Mentored 3 junior developers and conducted code reviews",
+      ],
+    },
+    {
+      id: "work-2",
+      title: "Software Engineering Intern",
+      company: "Startup Labs",
+      startDate: "2021",
+      endDate: "2021",
+      current: false,
+      description: "",
+      bullets: [
+        "Built responsive web applications using React and TypeScript",
+        "Collaborated with design team to implement pixel-perfect UI",
+      ],
+    },
+  ],
+  skills: [
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Node.js",
+    "Python",
+    "SQL",
+    "Git",
+    "AWS",
+    "Docker",
+  ],
+  projects: [
+    {
+      id: "proj-1",
+      title: "E-commerce Platform",
+      techStack: "React, Node.js, PostgreSQL, Stripe",
+      description: "Full-stack e-commerce platform with payment processing, inventory management, and analytics dashboard",
+      link: "https://github.com/janedoe/ecommerce",
+    },
+    {
+      id: "proj-2",
+      title: "AI-Powered Task Manager",
+      techStack: "Next.js, OpenAI API, TailwindCSS",
+      description: "Smart task management app with AI-powered prioritization and natural language processing",
+      link: "https://github.com/janedoe/task-ai",
+    },
+  ],
+};
